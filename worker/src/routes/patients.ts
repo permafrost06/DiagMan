@@ -138,27 +138,17 @@ export const addOrUpdatePatient: RequestHandler = async ({ request, env, res, pa
 export const getAutoId: RequestHandler = async ({ env, res, query }) => {
 	const db = getLibsqlClient(env);
 	const patientType = query['type']?.toString() === 'cyto' ? 'cyto' : 'histo';
+	const currentYear = new Date().getFullYear().toString().substring(2, 4);
+	const prefix = `${patientType[0].toUpperCase()}-${currentYear}-`;
 	const { rows } = await db.execute({
-		sql: 'SELECT id FROM `patients` WHERE type = ? AND id REGEXP "^[CH]-[0-9]{2}-" ORDER BY timestamp DESC LIMIT 1;',
-		args: [patientType],
+		// SQLite reads the leading number and ignores annotations such as "(Alif-176-07.11)".
+		sql: `SELECT COALESCE(MAX(CAST(SUBSTR(id, LENGTH(?) + 1) AS INTEGER)), 0) + 1 AS next_id
+			FROM patients WHERE type = ? AND id GLOB ?`,
+		args: [prefix, patientType, `${prefix}[0-9]*`],
 	});
 
-	let id: number | string | undefined = rows[0]?.id?.toString();
-
-	const lastIdYear = id?.split('-')[1];
-	const currentYear = new Date().getFullYear().toString().substring(2, 4);
-
-	if (!id) {
-		id = '1';
-	} else if (lastIdYear && parseInt(currentYear) > parseInt(lastIdYear)) {
-		id = '1';
-	} else {
-		const fp = id.split(' ')[0].split('-');
-		id = parseInt(fp[fp.length - 1]) + 1;
-	}
-
 	res.setData({
-		id: `${patientType[0].toUpperCase()}-${currentYear}-${id.toString().padStart(2, "0")}`,
+		id: `${prefix}${String(rows[0].next_id).padStart(2, '0')}`,
 	});
 };
 
