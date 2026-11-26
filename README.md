@@ -1,5 +1,19 @@
 # DiagMan
 
+Patient and diagnostic case management application built with Vue and TypeScript.
+
+## Screenshots
+
+Captured from the application running locally with fictional demo records and mocked API responses. All patient names, IDs, and account details shown are sample data.
+
+### Patient management
+
+![DiagMan patient list with search, filters, delivery dates, and report status indicators](docs/screenshots/patients-list.png)
+
+### Patient entry
+
+![DiagMan patient entry form with patient details, specimen information, and delivery dates](docs/screenshots/patient-entry.png)
+
 This template should help get you started developing with Vue 3 in Vite.
 
 ## Recommended IDE Setup
