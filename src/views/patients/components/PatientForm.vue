@@ -107,8 +107,21 @@ async function getAllTests() {
 
 async function handleFormSubmit(evt: any) {
     const status = evt.submitter?.value === "draft" ? "draft" : "pending";
-    isPosting.value = evt.submitter?.value || true;
     const data = new FormData(evt.target);
+    error.value = null;
+    message.value = null;
+    fieldErrors.value = undefined;
+
+    const contact = data.get("contact")?.toString().trim() ?? "";
+    data.set("contact", contact);
+    if (contact.length > 11) {
+        fieldErrors.value = {
+            contact: ["Phone number must be 11 characters or fewer."],
+        };
+        return;
+    }
+
+    isPosting.value = evt.submitter?.value || true;
     data.append("status", props.toEdit?.status ?? status);
 
     ["entry_date", "sample_collection_date", "delivery_date"].forEach((df) => {
@@ -119,9 +132,6 @@ async function handleFormSubmit(evt: any) {
         data.delete(df);
         data.append(df, dmyToDate(val).toLocaleDateString());
     });
-
-    error.value = null;
-    message.value = null;
 
     if (data.has("id")) {
         data.set("id", data.get("id").trim());
