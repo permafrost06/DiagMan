@@ -167,7 +167,7 @@ export const deliverReport: RequestHandler = async ({ res, env, params }) => {
 		res.error('Invalid patient!', 404);
 	}
 	await db.execute({
-		sql: 'UPDATE `patients` SET status = "delivered" WHERE id = ?',
+		sql: "UPDATE `patients` SET status = 'delivered' WHERE id = ?",
 		args: [id],
 	});
 	res.setMsg(`Report delivered successfully!`);
@@ -215,22 +215,22 @@ export const listReportTemplatesFromReports: RequestHandler = async ({ env, res,
 
 	const diagnosis = search.get('diagnosis');
 	if (diagnosis && filterSchema.diagnosis.test(diagnosis)) {
-		where += ' AND r.diagnosis LIKE CONCAT("%", ?, "%")';
+		where += " AND r.diagnosis LIKE CONCAT('%', ?, '%')";
 		args.push(diagnosis);
 	}
 
 	const anatomical_source = search.get('anatomical_source');
 	if (anatomical_source && filterSchema.anatomical_source.test(anatomical_source)) {
-		where += ' AND r.anatomical_source LIKE CONCAT("%", ?, "%")';
+		where += " AND r.anatomical_source LIKE CONCAT('%', ?, '%')";
 		args.push(anatomical_source);
 	}
 
 	const type = search.get('type');
 	if (type && filterSchema.type.test(type)) {
 		if (type === 'cyto') {
-			where += ' AND r.asp_note IS NOT NULL AND r.asp_note != ""';
+			where += " AND r.asp_note IS NOT NULL AND r.asp_note != ''";
 		} else if (type === 'histo') {
-			where += ' AND r.gross_description IS NOT NULL AND r.gross_description != ""';
+			where += " AND r.gross_description IS NOT NULL AND r.gross_description != ''";
 		}
 	}
 

@@ -55,7 +55,7 @@ export const listReportTemplates: RequestHandler = async ({ env, res, query }) =
 	}
 
 	if (search) {
-		where += ' AND name LIKE CONCAT("%", ?, "%")';
+		where += " AND name LIKE CONCAT('%', ?, '%')";
 		args.push(search);
 	}
 
@@ -91,7 +91,7 @@ export const listOrgans: RequestHandler = async ({ env, res, query }) => {
 	let where = '';
 	const args: Array<any> = [];
 	if (search) {
-		where = 'WHERE organ LIKE CONCAT("%", ?, "%")';
+		where = "WHERE organ LIKE CONCAT('%', ?, '%')";
 		args.push(search);
 	}
 

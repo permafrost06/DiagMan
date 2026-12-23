@@ -78,7 +78,7 @@ export const listTests: RequestHandler = async ({ env, res, query }) => {
 	}
 
 	if (search) {
-		where += ' AND name LIKE CONCAT("%", ?, "%")';
+		where += " AND name LIKE CONCAT('%', ?, '%')";
 		args.push(search);
 	}
 

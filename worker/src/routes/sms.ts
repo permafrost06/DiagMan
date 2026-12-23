@@ -10,7 +10,7 @@ export const sendPatientSms: RequestHandler = async ({ env, res, params }) => {
 
 	const db = getLibsqlClient(env);
 	const { rows } = await db.execute({
-		sql: 'SELECT contact, data FROM `patients` LEFT JOIN `misc_strings` ON `misc_strings`.name = "sms" WHERE `patients`.id=? LIMIT 1',
+		sql: "SELECT contact, data FROM `patients` LEFT JOIN `misc_strings` ON `misc_strings`.name = 'sms' WHERE `patients`.id=? LIMIT 1",
 		args: [params.id],
 	});
 

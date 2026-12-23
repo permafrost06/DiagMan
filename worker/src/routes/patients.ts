@@ -119,7 +119,7 @@ export const addOrUpdatePatient: RequestHandler = async ({ request, env, res, pa
 				INSERT INTO \`misc_strings\` (name, data)
 				SELECT 'referer', :data
 				WHERE NOT EXISTS(
-					SELECT id FROM \`misc_strings\` WHERE name = "referer" AND data = :data
+					SELECT id FROM \`misc_strings\` WHERE name = 'referer' AND data = :data
 				)
 			`,
 			args: {
@@ -179,35 +179,35 @@ export const listPatients: RequestHandler = async ({ env, res, url }) => {
 
 	const id = search.get('id');
 	if (id && filterSchema.id.test(id)) {
-		where += ' AND p.id LIKE CONCAT("%", ?, "%")';
+		where += " AND p.id LIKE CONCAT('%', ?, '%')";
 		args.push(id);
 	}
 
 	const name = search.get('name');
 	if (name && filterSchema.name.test(name)) {
-		where += ' AND p.name LIKE CONCAT("%", ?, "%")';
+		where += " AND p.name LIKE CONCAT('%', ?, '%')";
 		args.push(name);
 	}
 
 	const type = search.get('type');
 	if (type && filterSchema.type.test(type)) {
-		where += ' AND p.type LIKE CONCAT("%", ?, "%")';
+		where += " AND p.type LIKE CONCAT('%', ?, '%')";
 		args.push(type);
 	}
 
 	const status = search.get('status');
 	if (status && filterSchema.status.test(status)) {
-		where += ' AND p.status LIKE CONCAT("%", ?, "%")';
+		where += " AND p.status LIKE CONCAT('%', ?, '%')";
 		args.push(status);
 	}
 
 	if (search.get('delivered') != '1') {
-		where += ' AND p.status != "delivered"';
+		where += " AND p.status != 'delivered'";
 	}
 
 	const searchTerm = search.get('search');
 	if (searchTerm?.trim()) {
-		where += ' AND (p.id LIKE CONCAT("%", ?, "%") OR p.name LIKE CONCAT("%", ?, "%") OR p.type LIKE CONCAT("%", ?, "%"))';
+		where += " AND (p.id LIKE CONCAT('%', ?, '%') OR p.name LIKE CONCAT('%', ?, '%') OR p.type LIKE CONCAT('%', ?, '%'))";
 		args.push(searchTerm);
 		args.push(searchTerm);
 		args.push(searchTerm);

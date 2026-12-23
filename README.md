@@ -1,82 +1,80 @@
 # DiagMan
 
-Patient and diagnostic case management application built with Vue and TypeScript.
+DiagMan is an integrated app for managing diagnostic centers. Staff can manage patient records, create and print invoices and reports, track report status, and send notifications to patients.
 
-## Screenshots
+DiagMan automatically adds up test charges, applies discounts, and calculates the balance due after advance payments. The finance dashboard shows monthly revenue, discounts, weekly sales trends, and revenue by test.
 
-Captured from the application running locally with fictional demo records and mocked API responses. All patient names, IDs, and account details shown are sample data.
+Making it easy to use and navigate by non-technical personnel was one of the biggest objectives of this app. The feedback from users suggests this has been a successful endeavor in that regard.
 
-### Patient management
+## Table of contents
 
-![DiagMan patient list with search, filters, delivery dates, and report status indicators](docs/screenshots/patients-list.png)
+- [Features and demos](#features-and-demos)
+  - [Patient registration and billing](#patient-registration-and-billing)
+  - [Case search and delivery tracking](#case-search-and-delivery-tracking)
+  - [Report writing and approval](#report-writing-and-approval)
+  - [Finances](#finances)
+- [Run locally](#run-locally)
+- [Architecture](#architecture)
 
-### Patient entry
+## Features and demos
 
-![DiagMan patient entry form with patient details, specimen information, and delivery dates](docs/screenshots/patient-entry.png)
+### Patient registration and billing
 
-This template should help get you started developing with Vue 3 in Vite.
+Choose the case type and DiagMan suggests the next ID for that type and year. Record the specimen, referring clinician, collection and receiving dates, and expected delivery date. Add tests and prices, apply a discount, and record any advance payment. Staff can print an invoice as soon as they save the case.
 
-## Recommended IDE Setup
+https://github.com/user-attachments/assets/3c77f9b4-1353-4d75-a475-580b08d94eee
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+### Case search and delivery tracking
 
-## Type Support for `.vue` Imports in TS
+Filter the patient list by histopathology or cytopathology, then search within the results. Sort by delivery date to see which reports are due next. Delivered reports stay out of the active list until staff select **Show delivered reports**, which makes it easy to look up a past collection.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin) to make the TypeScript language service aware of `.vue` types.
+https://github.com/user-attachments/assets/10afa3fd-f866-4105-b0a6-8028b2499ee2
 
-If the standalone TypeScript plugin doesn't feel fast enough to you, Volar has also implemented a [Take Over Mode](https://github.com/johnsoncodehk/volar/discussions/471#discussioncomment-1361669) that is more performant. You can enable it by the following steps:
+### Report writing and approval
 
-1. Disable the built-in TypeScript Extension
-    1) Run `Extensions: Show Built-in Extensions` from VSCode's command palette
-    2) Find `TypeScript and JavaScript Language Features`, right click and select `Disable (Workspace)`
-2. Reload the VSCode window by running `Developer: Reload Window` from the command palette.
+Start with a blank report or reuse a template from a previous case. Search templates by anatomical source or diagnosis and mark frequently used ones as favorites. The editor shows fields suited to the specimen type, such as gross description for histopathology or aspiration notes for cytopathology. Staff can save a draft, approve and lock the finished report, then print it and record delivery.
 
-## Customize configuration
+https://github.com/user-attachments/assets/c26a77e4-6b64-4d2a-bc18-e2f847227fde
 
-See [Vite Configuration Reference](https://vitejs.dev/config/).
+### Finances
 
-## Project Setup
+Choose a month to see revenue and discounts alongside the previous month and the monthly average. The weekly chart separates histopathology from cytopathology, while the breakdown by test shows which services contributed most to revenue.
+
+https://github.com/user-attachments/assets/c439db0c-c844-46c6-a95f-b5b68988592b
+
+## Run locally
+
+**Terminal 1 — Start libSQL**
+
+```sh
+mkdir -p "$HOME/.local/share/diagman"
+sqld --http-listen-addr 127.0.0.1:8080 --db-path "$HOME/.local/share/diagman/diagman.sqld"
+```
+
+**Terminal 2 — Set up a fresh checkout**
 
 ```sh
 pnpm install
+cp .env.example .env
+cd worker
+pnpm install
+echo 'TURSO_DB_URL="http://127.0.0.1:8080"' > .dev.vars
+pnpm db:push
+node cli/local-reports.js
+pnpm cli user add  # Choose Admin
+cd ..
 ```
 
-### Compile and Hot-Reload for Development
+**Start the app**
 
 ```sh
-pnpm dev
+pnpm start
 ```
 
-### Type-Check, Compile and Minify for Production
+Open [localhost:1420](http://localhost:1420).
 
-```sh
-pnpm build
-```
+## Architecture
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-pnpm test:unit
-```
-
-### Run End-to-End Tests with [Cypress](https://www.cypress.io/)
-
-```sh
-pnpm test:e2e:dev
-```
-
-This runs the end-to-end tests against the Vite development server.
-It is much faster than the production build.
-
-But it's still recommended to test the production build with `test:e2e` before deploying (e.g. in CI environments):
-
-```sh
-pnpm build
-pnpm test:e2e
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-pnpm lint
-```
+- **Client** — [Vue 3 and TypeScript](src/) power both the browser app and the [Tauri desktop shell](src-tauri/). Vue Router handles navigation, Pinia holds session state, Quill edits reports, and D3 renders the finance charts.
+- **API** — A [Cloudflare Worker](worker/src/worker.ts) routes HTTP requests through [itty-router](worker/src/router.ts). The Worker checks sessions and roles, validates form data with Zod, and runs the case, report, and billing logic.
+- **Storage** — The [libSQL client](worker/src/db/conn.ts) connects the Worker to Turso or a local libSQL server. The client app can queue patient and test changes in browser storage and [retry them on startup](src/helpers/offline.ts).

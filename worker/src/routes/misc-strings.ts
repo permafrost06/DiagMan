@@ -20,12 +20,12 @@ export const listMiscStrings: RequestHandler = async ({ env, res, query }) => {
 	}
 
 	if (search) {
-		where += ' AND data LIKE CONCAT("%", ?, "%")';
+		where += " AND data LIKE CONCAT('%', ?, '%')";
 		args.push(search);
 	}
 
 	if (endSearch) {
-		where += ' AND data LIKE CONCAT(?, "%")';
+		where += " AND data LIKE CONCAT(?, '%')";
 		args.push(endSearch);
 	}
 
